@@ -102,6 +102,24 @@
   }
 }
 
+@layer components {
+  .glass, .glass-strong {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-color: var(--border-subtle);
+  }
+  .glass { background-color: color-mix(in srgb, var(--surface-primary) 68%, transparent); }
+  .glass-strong { background-color: color-mix(in srgb, var(--surface-primary) 90%, transparent); }
+}
+
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 10% -10%, var(--accent-soft), transparent 70%),
+    radial-gradient(50rem 35rem at 100% 100%, var(--accent-soft), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

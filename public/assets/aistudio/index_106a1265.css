@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-app: #F5F5F7;
+    --surface-primary: #FFFFFF;
+    --surface-secondary: #EBEBEF;
+    --surface-elevated: #FFFFFF;
+    --surface-hover: rgba(24, 24, 27, 0.04);
+    --border-subtle: rgba(24, 24, 27, 0.09);
+    --border-strong: rgba(24, 24, 27, 0.18);
+
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #71717A;
+
+    --btn-primary-bg: #18181B;
+    --btn-primary-hover: #27272A;
+    --btn-primary-text: #FFFFFF;
+
+    --accent-primary: #2563EB;
+    --accent-soft: rgba(37, 99, 235, 0.10);
+    --semantic-success: #15803D;
+    --semantic-success-soft: rgba(21, 128, 61, 0.10);
+    --semantic-warning: #B45309;
+    --semantic-warning-soft: rgba(180, 83, 9, 0.10);
+    --semantic-danger: #DC2626;
+    --semantic-danger-soft: rgba(220, 38, 38, 0.10);
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark {
+    --bg-app: #111214;
+    --surface-primary: #1C1D20;
+    --surface-secondary: #24262A;
+    --surface-elevated: #292B30;
+    --surface-hover: rgba(245, 245, 247, 0.05);
+    --border-subtle: #303238;
+    --border-strong: #42454E;
+
+    --text-primary: #F5F5F7;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+
+    --btn-primary-bg: #F5F5F7;
+    --btn-primary-hover: #E4E4E7;
+    --btn-primary-text: #111214;
+
+    --accent-primary: #60A5FA;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --semantic-success: #4ADE80;
+    --semantic-success-soft: rgba(74, 222, 128, 0.12);
+    --semantic-warning: #FBBF24;
+    --semantic-warning-soft: rgba(251, 191, 36, 0.12);
+    --semantic-danger: #F87171;
+    --semantic-danger-soft: rgba(248, 113, 113, 0.12);
+  }
+
+  html {
+    font-family: 'DM Sans', 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  html[dir="rtl"] {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] .font-display {
+    font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+@layer components {
+  .glass, .glass-strong {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-color: var(--border-subtle);
+  }
+  .glass { background-color: color-mix(in srgb, var(--surface-primary) 68%, transparent); }
+  .glass-strong { background-color: color-mix(in srgb, var(--surface-primary) 90%, transparent); }
+}
+
+body {
+  background-image:
+    radial-gradient(60rem 40rem at 10% -10%, var(--accent-soft), transparent 70%),
+    radial-gradient(50rem 35rem at 100% 100%, var(--accent-soft), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

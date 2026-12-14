@@ -15,7 +15,14 @@ import {
   Sparkles,
   Settings,
   User,
+  LayoutDashboard,
+  HeartPulse,
+  GraduationCap,
+  FolderKanban,
+  Brain,
+  BarChart3,
 } from 'lucide-react';
+import { MotionConfig, motion } from 'motion/react';
 import type { Language, NavSection, ThemeMode } from '../types/os';
 import type { SyncLifecycleState } from '../services/storage';
 import { t } from '../i18n/translations';
@@ -48,6 +55,17 @@ const PRIMARY_NAV: Array<{ id: NavSection; key: string }> = [
   { id: 'knowledge', key: 'nav_knowledge' },
   { id: 'analytics', key: 'nav_analytics' },
 ];
+
+const NAV_ICONS = {
+  dashboard: LayoutDashboard,
+  life: HeartPulse,
+  learning: GraduationCap,
+  projects: FolderKanban,
+  knowledge: Brain,
+  analytics: BarChart3,
+  ai_coach: Sparkles,
+  settings: Settings,
+};
 
 export function WorkspaceShell({
   activeSection,
@@ -125,9 +143,10 @@ export function WorkspaceShell({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen flex flex-col text-[var(--text-primary)]">
       {/* Persistent Top Navigation */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 h-14 border-b glass">
         <div className="max-w-[1280px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Brand */}
           <div className="flex items-center gap-3 shrink-0">
@@ -151,29 +170,35 @@ export function WorkspaceShell({
           {/* Zone 2: Primary Systems Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-6 overflow-x-auto"
+            className="hidden lg:flex items-center gap-1 overflow-x-auto"
           >
             {PRIMARY_NAV.map((item) => {
               const isActive = activeSection === item.id;
+              const Icon = NAV_ICONS[item.id];
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-label={t(language, item.key)}
+                  title={t(language, item.key)}
                   onClick={() => onNavigate(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-4 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-xs ${
+                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-lg ${
                     isActive
                       ? 'text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <span>{t(language, item.key)}</span>
                   {isActive && (
-                    <span
+                    <motion.span
+                      layoutId="nav-pill"
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--text-primary)] rounded-full"
+                      className="absolute inset-0 rounded-lg bg-[var(--accent-soft)]"
+                      transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                     />
                   )}
+                  <Icon className="relative w-4 h-4" />
+                  <span className={`relative ${isActive ? '' : 'hidden xl:inline'}`}>{t(language, item.key)}</span>
                 </button>
               );
             })}
@@ -374,6 +399,7 @@ export function WorkspaceShell({
                 { id: 'settings' as NavSection, key: 'nav_settings' },
               ].map((item) => {
                 const isActive = activeSection === item.id;
+                const Icon = NAV_ICONS[item.id];
                 return (
                   <button
                     key={item.id}
@@ -388,7 +414,10 @@ export function WorkspaceShell({
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
                     }`}
                   >
-                    <span>{t(language, item.key)}</span>
+                    <span className="flex items-center gap-2.5">
+                      <Icon className="w-4 h-4" />
+                      {t(language, item.key)}
+                    </span>
                   </button>
                 );
               })}
@@ -451,9 +480,48 @@ export function WorkspaceShell({
       )}
 
       {/* Main Content Canvas */}
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {children}
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-lg:pb-24">
+        <motion.div
+          key={activeSection}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
+          {children}
+        </motion.div>
       </main>
+
+      {/* Mobile Bottom Bar */}
+      <nav
+        aria-label="Bottom Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 glass border-t flex pb-[env(safe-area-inset-bottom)]"
+      >
+        {PRIMARY_NAV.slice(0, 5).map((item) => {
+          const isActive = activeSection === item.id;
+          const Icon = NAV_ICONS[item.id];
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`relative flex-1 min-w-0 flex flex-col items-center gap-1 py-2 text-[11px] cursor-pointer ${
+                isActive ? 'text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="tab-pill"
+                  className="absolute inset-x-2 inset-y-1 rounded-xl bg-[var(--accent-soft)]"
+                />
+              )}
+              <Icon className="relative w-5 h-5" />
+              <span className="relative truncate max-w-full px-1">{t(language, item.key)}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
+    </MotionConfig>
   );
 }

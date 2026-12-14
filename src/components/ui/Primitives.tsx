@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,7 +16,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-app)] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap shrink-0 cursor-pointer';
+    'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-app)] disabled:opacity-45 disabled:pointer-events-none whitespace-nowrap shrink-0 cursor-pointer';
   const sizes = {
     sm: 'h-8 px-3 text-xs',
     md: 'h-9 px-4 text-sm',
@@ -54,7 +55,7 @@ export function Surface({ children, className = '', subtle = false }: SurfacePro
   return (
     <div
       className={`rounded-xl border border-[var(--border-subtle)] ${
-        subtle ? 'bg-[var(--surface-secondary)]' : 'bg-[var(--surface-primary)]'
+        subtle ? 'bg-[var(--surface-secondary)]/70' : 'bg-[var(--surface-primary)]/75 shadow-sm'
       } ${className}`}
     >
       {children}
@@ -78,6 +79,7 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
+  const pillId = useId();
   return (
     <div
       className={`inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border-subtle)] overflow-x-auto max-w-full ${className}`}
@@ -92,13 +94,20 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
+            className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
               active
-                ? 'bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-xs'
+                ? 'text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            {opt.label}
+            {active && (
+              <motion.span
+                layoutId={pillId}
+                className="absolute inset-0 rounded-md bg-[var(--surface-elevated)] shadow-xs"
+                transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+              />
+            )}
+            <span className="relative">{opt.label}</span>
           </button>
         );
       })}
@@ -132,11 +141,15 @@ export function ModalDialog({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+    <AnimatePresence>
+      {open && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -144,8 +157,12 @@ export function ModalDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--surface-primary)] border border-[var(--border-subtle)] shadow-2xl`}
+      <motion.div
+        initial={{ scale: 0.96, y: 12 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.97, y: 8 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl glass-strong border shadow-2xl`}
       >
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--border-subtle)]">
           <div className="min-w-0">
@@ -166,8 +183,10 @@ export function ModalDialog({
           </button>
         </div>
         <div className="p-6">{children}</div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
