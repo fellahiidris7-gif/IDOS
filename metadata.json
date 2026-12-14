@@ -1,0 +1,6 @@
+{
+  "name": "IDRIS OS",
+  "description": "Build Yourself. Build Your Future. A personal operating system unifying daily execution, AI learning, project studio, second brain, and growth analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
